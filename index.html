@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Video Studio</title>
+<meta name="theme-color" content="#101827">
+<style>
+:root{--bg:#0b1120;--panel:#121c2e;--panel2:#18253a;--line:#293950;--text:#eef5ff;--muted:#9db0c9;--blue:#59a8ff;--green:#31d49a;--red:#ff6b78}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#1b3555 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 15px;background:var(--blue);color:#071321;font-weight:750}
+button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#263952;color:var(--text)}.danger{background:#512b3a;color:#ffe6ea}
+.wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}.brand{font-size:22px;font-weight:850;letter-spacing:-.5px}.brand span{color:var(--blue)}.muted{color:var(--muted)}.panel{background:linear-gradient(145deg,#15243a,#101a2a);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 35px #0003}.auth{max-width:470px;margin:8vh auto}.auth h1{margin:0 0 4px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;border:1px solid var(--line);background:#0b1525;color:var(--text);padding:12px;border-radius:10px;outline:none}textarea{min-height:100px;resize:vertical}.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.auth-actions button{flex:1}.msg{display:none;padding:10px;border-radius:9px;background:#0b1525;margin:12px 0;overflow-wrap:anywhere}
+#studio{display:none}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.full{grid-column:1/-1}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .fit{flex:0 0 auto}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#0b1525;border:1px solid var(--line);border-radius:12px;padding:10px 13px;min-width:130px}.stat b{display:block;font-size:18px}.drop{border:1px dashed #54718f;border-radius:13px;padding:18px;text-align:center;background:#0b1525}.drop input{border:0;background:transparent;padding:5px}.preview{width:100%;max-height:390px;background:#03070c;border-radius:12px;margin-top:12px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}.progress{height:9px;background:#26364c;border-radius:20px;overflow:hidden;margin:10px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .2s}.notice{font-size:13px;color:var(--muted)}.premium{border-color:#98713b;background:linear-gradient(140deg,#332a1d,#182234)}.qr{width:min(100%,230px);display:block;margin:8px auto;border-radius:10px;background:white}.hidden{display:none!important}a{color:#8cc6ff}footer{text-align:center;color:var(--muted);padding:25px 0;font-size:12px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.wrap{padding:13px}.top{align-items:flex-start}.controls{grid-template-columns:1fr 1fr}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">✦ AI <span>VIDEO</span> STUDIO</div>
+  <div id="headerUser" class="muted">Chỉnh sửa video ngay trên thiết bị</div>
+</header>
+
+<section id="authPanel" class="panel auth">
+  <h1>Chào mừng bạn</h1><div class="muted">Đăng nhập để sử dụng AI Video Studio</div>
+  <div id="authMessage" class="msg" role="status"></div>
+  <div id="loginForm">
+    <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    <div class="field"><label>Mật khẩu</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 8 ký tự"></div>
+    <button id="loginBtn" style="width:100%">Đăng nhập</button>
+    <div class="auth-actions"><button class="secondary" id="showRegister">Tạo tài khoản</button><button class="secondary" id="showForgot">Quên mật khẩu</button></div>
+  </div>
+  <div id="registerForm" hidden>
+    <div class="field"><label>Email</label><input id="registerEmail" type="email" autocomplete="email"></div>
+    <div class="field"><label>Mật khẩu</label><input id="registerPassword" type="password" autocomplete="new-password"></div>
+    <div class="field"><label>Nhập lại mật khẩu</label><input id="registerConfirm" type="password" autocomplete="new-password"></div>
+    <button id="registerBtn" style="width:100%">Đăng ký</button><p><button class="secondary" id="showLogin">Quay lại đăng nhập</button></p>
+  </div>
+  <div id="forgotForm" hidden>
+    <div class="field"><label>Email nhận liên kết khôi phục</label><input id="forgotEmail" type="email"></div>
+    <button id="forgotBtn" style="width:100%">Gửi liên kết</button><p><button class="secondary" id="backLogin">Quay lại</button></p>
+  </div>
+  <div id="resetForm" hidden>
+    <div class="field"><label>Mật khẩu mới</label><input id="newPassword" type="password" autocomplete="new-password"></div>
+    <div class="field"><label>Nhập lại mật khẩu mới</label><input id="newPasswordConfirm" type="password" autocomplete="new-password"></div>
+    <button id="updatePasswordBtn" style="width:100%">Cập nhật mật khẩu</button>
+  </div>
+  <p class="notice">Tài khoản được xác thực qua Supabase. Không chia sẻ mật khẩu cho bất kỳ ai.</p>
+</section>
+
+<main id="studio">
+  <div class="row" style="margin-bottom:14px">
+    <div class="stats">
+      <div class="stat"><span class="muted">Tài khoản</span><b id="memberEmail">—</b></div>
+      <div class="stat"><span class="muted">Lượt hôm nay</span><b id="quotaText">Đang tải…</b></div>
+      <div class="stat"><span class="muted">Gói</span><b id="planText">Miễn phí</b></div>
+    </div>
+    <button id="logoutBtn" class="secondary fit">Đăng xuất</button>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>① Video đầu vào</h2>
+      <div class="drop"><b>Chọn video thô</b><div class="muted">Video được xử lý ngay trên trình duyệt</div><input id="videoFile" type="file" accept="video/*"></div>
+      <video id="sourcePreview" class="preview" controls playsinline></video>
+      <div class="field"><label>Nhạc nền (không bắt buộc)</label><input id="musicFile" type="file" accept="audio/*"></div>
+      <div class="field"><label>Yêu cầu chỉnh sửa bằng prompt</label><textarea id="prompt" placeholder="Ví dụ: làm video sáng hơn, màu cinematic, tăng tốc 1.2 lần, cắt từ giây 3 đến giây 25, ghép nhạc nền nhẹ..."></textarea></div>
+      <div class="notice">Prompt hiện được phân tích bằng bộ quy tắc trong trình duyệt (không gửi video lên AI server). Bạn vẫn có thể điều chỉnh các thông số ở bên phải.</div>
+    </section>
+
+    <section class="panel">
+      <h2>② Tùy chỉnh</h2>
+      <div class="controls">
+        <div class="field"><label>Bộ lọc màu</label><select id="filter"><option value="none">Nguyên bản</option><option value="cinematic">Cinematic</option><option value="warm">Ấm áp</option><option value="cool">Lạnh</option><option value="vintage">Vintage</option><option value="bw">Đen trắng</option><option value="bright">Tăng sáng</option><option value="contrast">Tăng tương phản</option></select></div>
+        <div class="field"><label>Tốc độ</label><select id="speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></div>
+        <div class="field"><label>Bắt đầu (giây)</label><input id="startAt" type="number" min="0" step=".1" value="0"></div>
+        <div class="field"><label>Kết thúc (giây, bỏ trống = hết)</label><input id="endAt" type="number" min="0" step=".1" placeholder="Hết video"></div>
+        <div class="field"><label>Âm lượng video (%)</label><input id="videoVolume" type="number" min="0" max="200" value="100"></div>
+        <div class="field"><label>Âm lượng nhạc (%)</label><input id="musicVolume" type="number" min="0" max="200" value="35"></div>
+        <div class="field"><label>Định dạng xuất</label><select id="format"><option value="mp4">MP4 (H.264)</option><option value="webm">WebM (VP9)</option></select></div>
+        <div class="field"><label>Độ phân giải</label><select id="resolution"><option value="source">Giữ nguyên</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">2K</option><option value="2160">4K</option></select></div>
+      </div>
+      <div class="actions"><button id="applyPrompt" class="secondary">Phân tích prompt</button><button id="loadFFmpeg" class="secondary">Tải bộ xử lý video</button></div>
+      <p class="notice">Lần đầu tải FFmpeg có thể mất thời gian và dung lượng lớn. Trình duyệt trên điện thoại có thể giới hạn video dài/4K.</p>
+    </section>
+
+    <section class="panel full">
+      <h2>③ Xuất video</h2>
+      <div id="status" class="muted">Chưa có tác vụ nào.</div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="actions"><button id="exportBtn">Bắt đầu xử lý & xuất video</button><button id="downloadBtn" class="secondary" disabled>Tải video đã xuất</button></div>
+      <video id="outputPreview" class="preview" controls playsinline></video>
+    </section>
+
+    <section class="panel premium">
+      <h2>✦ Nâng cấp Premium</h2>
+      <div class="row"><div><div style="font-size:30px;font-weight:900">49.000đ <small class="muted">/ 30 ngày</small></div><div class="muted">Không giới hạn lượt tạo video sau khi thanh toán được xác nhận.</div></div><button id="premiumInfo" class="fit">Thông tin mua gói</button></div>
+      <p class="notice">Thanh toán tự động cần cấu hình SePay webhook và Edge Function. Chưa bật xác nhận tự động trong bản giao diện ban đầu; vui lòng không chuyển khoản cho đến khi chủ dự án cấu hình xong.</p>
+    </section>
+
+    <section class="panel">
+      <h2>♡ Ủng hộ dự án</h2>
+      <p class="muted">Nếu thấy dự án hữu ích, bạn có thể ủng hộ chi phí duy trì và phát triển.</p>
+      <img class="qr" src="./donate-qr.jpeg" alt="Mã QR ủng hộ VietinBank">
+      <p class="notice" style="text-align:center">Quét mã QR VietinBank để ủng hộ tự nguyện.</p>
+    </section>
+  </div>
+</main>
+<footer>AI Video Studio · Video được xử lý trên thiết bị của bạn. Hãy giữ tab mở trong khi xuất.</footer>
+</div>
+
+<script type="module" src="./auth.js"></script>
+<script type="module">
+import { FFmpeg } from "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
+import { toBlobURL } from "https://esm.sh/@ffmpeg/util@0.12.2";
+
+const $ = id => document.getElementById(id);
+let ffmpeg = null, loaded = false, outputUrl = null, videoUrl = null;
+const FILTERS = {
+ none:"", cinematic:"eq=contrast=1.18:saturation=1.12:brightness=-0.02,colorbalance=rs=0.04:bs=-0.04",
+ warm:"colorbalance=rs=0.12:gs=0.03:bs=-0.10", cool:"colorbalance=rs=-0.08:gs=0.02:bs=0.12",
+ vintage:"eq=contrast=0.9:saturation=0.72:brightness=0.04", bw:"hue=s=0",
+ bright:"eq=brightness=0.08:contrast=1.05", contrast:"eq=contrast=1.25:saturation=1.08"
+};
+function status(t){$("status").textContent=t}
+function progress(v){$("progressBar").style.width=Math.max(0,Math.min(100,v))+"%"}
+function safeName(name){return (name||"input").replace(/[^\w.-]+/g,"_").slice(-80)}
+$("videoFile").addEventListener("change", e=>{
+ const f=e.target.files[0]; if(!f)return;
+ if(videoUrl)URL.revokeObjectURL(videoUrl);
+ videoUrl=URL.createObjectURL(f); $("sourcePreview").src=videoUrl; status("Đã chọn: "+f.name);
+});
+$("applyPrompt").onclick=()=>{
+ const p=$("prompt").value.toLowerCase();
+ if(!p.trim())return status("Hãy nhập prompt trước.");
+ if(/cinematic|điện ảnh|phim/.test(p))$("filter").value="cinematic";
+ else if(/đen trắng|black.?white/.test(p))$("filter").value="bw";
+ else if(/vintage|retro|cổ điển/.test(p))$("filter").value="vintage";
+ else if(/ấm|warm/.test(p))$("filter").value="warm";
+ else if(/lạnh|cool/.test(p))$("filter").value="cool";
+ else if(/sáng hơn|tăng sáng|bright/.test(p))$("filter").value="bright";
+ else if(/tương phản|contrast/.test(p))$("filter").value="contrast";
+ const speed=p.match(/(?:tốc độ|speed|tăng tốc)\s*(?:x|lên)?\s*(0?\.?\d+)\s*x?/);
+ if(speed && Number(speed[1])>=0.25 && Number(speed[1])<=4)$("speed").value=String(Number(speed[1]));
+ const range=p.match(/(?:từ|from)\s*(\d+(?:\.\d+)?)\s*(?:giây|s)?\s*(?:đến|to)\s*(\d+(?:\.\d+)?)\s*(?:giây|s)?/);
+ if(range){$("startAt").value=range[1];$("endAt").value=range[2]}
+ status("Đã áp dụng các tùy chọn nhận diện được từ prompt. Kiểm tra thông số trước khi xuất.");
+};
+async function loadEngine(){
+ if(loaded)return;
+ status("Đang tải FFmpeg... lần đầu có thể mất một lúc.");
+ const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+ ffmpeg=new FFmpeg();
+ ffmpeg.on("log",({message})=>{ if(message) status(message.slice(-180)); });
+ ffmpeg.on("progress",({progress:p})=>progress(p*100));
+ await ffmpeg.load({
+  coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,"text/javascript"),
+  wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,"application/wasm")
+ });
+ loaded=true; status("Bộ xử lý video đã sẵn sàng.");
+}
+$("loadFFmpeg").onclick=async()=>{try{await loadEngine()}catch(e){console.error(e);status("Không tải được FFmpeg: "+e.message+" · Hãy thử Chrome/Edge trên máy tính.")}};
+function addFilterArgs(args){
+ const f=FILTERS[$("filter").value]; if(f)args.push("-vf",f);
+}
+$("exportBtn").onclick=async()=>{
+ const video=$("videoFile").files[0], music=$("musicFile").files[0];
+ if(!video)return status("Vui lòng chọn video thô.");
+ if(!window.getCurrentMember?.())return status("Phiên đăng nhập chưa sẵn sàng. Hãy đăng nhập lại.");
+ const end=Number($("endAt").value), start=Math.max(0,Number($("startAt").value)||0);
+ if(end && end<=start)return status("Thời điểm kết thúc phải lớn hơn thời điểm bắt đầu.");
+ try{
+  $("exportBtn").disabled=true;$("downloadBtn").disabled=true;progress(0);
+  // Server-side quota check is implemented by the SQL RPC in supabase/schema.sql.
+  const sb=window.supabaseMember;
+  if(!sb)throw new Error("Không tìm thấy Supabase client.");
+  const {data:quota,error:qerr}=await sb.rpc("consume_video_credit");
+  if(qerr)throw new Error("Không kiểm tra được lượt tạo: "+qerr.message);
+  if(quota?.allowed===false)throw new Error("Bạn đã dùng hết 5 lượt hôm nay. Nâng cấp Premium để không giới hạn.");
+  await loadEngine();
+  status("Đang nạp tệp vào bộ xử lý...");
+  const input=safeName(video.name), ext=$("format").value, output="studio_output."+ext;
+  await ffmpeg.writeFile(input,new Uint8Array(await video.arrayBuffer()));
+  const args=["-ss",String(start),"-i",input];
+  if(music){await ffmpeg.writeFile("background_audio",new Uint8Array(await music.arrayBuffer()));args.push("-stream_loop","-1","-i","background_audio")}
+  if(end>start)args.push("-t",String(end-start));
+  const speed=Number($("speed").value)||1;
+  const filters=[];
+  if(FILTERS[$("filter").value])filters.push(FILTERS[$("filter").value]);
+  if(speed!==1)filters.push(`setpts=${(1/speed).toFixed(5)}*PTS`);
+  if(filters.length)args.push("-vf",filters.join(","));
+  const resolution=$("resolution").value;
+  if(resolution!=="source"){
+   const max=Number(resolution);
+   const scale=`scale='if(gt(iw,ih),min(${max}*16/9,${max}/ih*iw),-2)':'if(gt(iw,ih),-2,min(${max},${max}/ih*ih))'`;
+   // Simpler height target while preserving aspect ratio.
+   args.push("-vf",(filters.length?filters.join(",")+",":"")+`scale=-2:${max}`);
+  }
+  if(music){
+   const vv=Math.max(0,Math.min(2,Number($("videoVolume").value)/100));
+   const mv=Math.max(0,Math.min(2,Number($("musicVolume").value)/100));
+   args.push("-filter_complex",`[0:a]volume=${vv}[a0];[1:a]volume=${mv}[a1];[a0][a1]amix=inputs=2:duration=first:dropout_transition=2[aout]`,"-map","0:v:0","-map","[aout]");
+  }else{
+   const vv=Math.max(0,Math.min(2,Number($("videoVolume").value)/100));
+   args.push("-af",`volume=${vv}`);
+  }
+  if(ext==="mp4")args.push("-c:v","libx264","-preset","ultrafast","-crf","23","-c:a","aac","-b:a","192k","-movflags","+faststart");
+  else args.push("-c:v","libvpx-vp9","-deadline","realtime","-cpu-used","8","-c:a","libopus");
+  args.push(output);
+  status("Đang xử lý video trên thiết bị...");progress(5);
+  await ffmpeg.exec(args);
+  const data=await ffmpeg.readFile(output);
+  const mime=ext==="mp4"?"video/mp4":"video/webm";
+  if(outputUrl)URL.revokeObjectURL(outputUrl);
+  outputUrl=URL.createObjectURL(new Blob([data.buffer],{type:mime}));
+  $("outputPreview").src=outputUrl;$("downloadBtn").disabled=false;
+  $("downloadBtn").onclick=()=>{const a=document.createElement("a");a.href=outputUrl;a.download=`ai-video-studio.${ext}`;a.click()};
+  progress(100);status("Hoàn tất! Video đã được xử lý trên thiết bị của bạn.");
+  if(quota?.remaining!==undefined)$("quotaText").textContent=quota.unlimited?"Không giới hạn":`${quota.remaining} lượt còn lại`;
+ }catch(e){console.error(e);status("Có lỗi: "+e.message);alert("Không thể xuất video: "+e.message)}
+ finally{$("exportBtn").disabled=false}
+};
+$("premiumInfo").onclick=()=>alert("Gói Premium: 49.000đ / 30 ngày, không giới hạn lượt tạo. Tính năng thanh toán tự động chưa được cấu hình. Không chuyển khoản vào lúc này.");
+window.addEventListener("beforeunload",()=>{if(videoUrl)URL.revokeObjectURL(videoUrl);if(outputUrl)URL.revokeObjectURL(outputUrl)});
+window.addEventListener("member-auth-ready",e=>{
+ const user=e.detail?.user;
+ $("authPanel").style.display=user?"none":"block";
+ $("studio").style.display=user?"block":"none";
+ $("headerUser").textContent=user?user.email:"Chỉnh sửa video ngay trên thiết bị";
+ if(user)$("memberEmail").textContent=user.email||"";
+});
+</script>
+</body>
+</html>
